@@ -3,82 +3,124 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --foreground-rgb: 15, 23, 42;
+  --background-start-rgb: 248, 250, 252;
+  --background-end-rgb: 241, 245, 249;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+    --foreground-rgb: 248, 250, 252;
+    --background-start-rgb: 15, 23, 42;
+    --background-end-rgb: 15, 23, 42;
   }
 }
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      transparent
-    )
-    rgb(var(--background-start-rgb));
+  background: linear-gradient(135deg, rgb(var(--background-start-rgb)), rgb(var(--background-end-rgb)));
+  min-height: 100vh;
 }
 
-/* Custom styles for touch targets and responsive design */
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Touch targets */
 .touch-target {
   min-height: 44px;
   min-width: 44px;
   padding: 10px;
 }
 
-/* Loading animation */
-.loading-spinner {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-/* Task item styling */
+/* Task hover effect */
 .task-item {
   transition: all 0.2s ease-in-out;
 }
-
 .task-item:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 6px -2px rgba(0, 0, 0, 0.04);
 }
 
-/* Task completion styling */
-.task-completed {
-  opacity: 0.6;
-  text-decoration: line-through;
+/* Priority colors */
+.priority-urgent { color: #dc2626; background-color: #fef2f2; border-color: #fecaca; }
+.priority-high { color: #ea580c; background-color: #fff7ed; border-color: #fed7aa; }
+.priority-medium { color: #ca8a04; background-color: #fefce8; border-color: #fef08a; }
+.priority-low { color: #16a34a; background-color: #f0fdf4; border-color: #bbf7d0; }
+
+/* Tag chip */
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  transition: all 0.15s;
+}
+.tag-chip:hover {
+  background-color: #dbeafe;
 }
 
-/* Responsive container */
-.container-responsive {
-  width: 100%;
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
+/* Glass effect for cards */
+.glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-/* Mobile-specific styles */
-@media (max-width: 768px) {
-  .container-responsive {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
+@media (prefers-color-scheme: dark) {
+  .glass-card {
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(51, 65, 85, 0.5);
   }
+  .tag-chip {
+    background-color: #1e3a5f;
+    color: #93c5fd;
+    border-color: #1e40af;
+  }
+  .priority-urgent { color: #fca5a5; background-color: #450a0a; border-color: #7f1d1d; }
+  .priority-high { color: #fdba74; background-color: #431407; border-color: #7c2d12; }
+  .priority-medium { color: #fde047; background-color: #422006; border-color: #713f12; }
+  .priority-low { color: #86efac; background-color: #052e16; border-color: #14532d; }
+}
 
+/* Responsive */
+@media (max-width: 768px) {
   .touch-target {
     min-height: 48px;
     min-width: 48px;
     padding: 12px;
   }
+}
+
+/* Animations */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out forwards;
+}
+
+@keyframes scale-in {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out forwards;
 }

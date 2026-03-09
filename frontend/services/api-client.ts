@@ -11,10 +11,12 @@ import {
   TaskQueryParams,
   ChatRequest,
   ChatResponse,
+  Reminder,
+  ReminderListResponse,
+  TagListResponse,
 } from "@/types";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 const REQUEST_TIMEOUT = 120000;
 
@@ -109,13 +111,19 @@ class TaskApiService {
     const query = new URLSearchParams();
 
     if (params?.completed !== undefined)
-      query.append("completed", String(params.completed));
+      query.append("status", params.completed ? "completed" : "incomplete");
 
-    if (params?.limit !== undefined)
-      query.append("limit", String(params.limit));
+    if (params?.page !== undefined)
+      query.append("page", String(params.page));
 
-    if (params?.offset !== undefined)
-      query.append("offset", String(params.offset));
+    if (params?.page_size !== undefined)
+      query.append("page_size", String(params.page_size));
+
+    if (params?.q) query.append("q", params.q);
+    if (params?.priority) query.append("priority", params.priority);
+    if (params?.tag) query.append("tag", params.tag);
+    if (params?.sort_by) query.append("sort_by", params.sort_by);
+    if (params?.sort_order) query.append("sort_order", params.sort_order);
 
     const endpoint =
       "/api/tasks" + (query.toString() ? `?${query}` : "");
@@ -153,12 +161,60 @@ class TaskApiService {
       method: "PATCH",
     });
   }
-async updateTask(
-  id: string,
-  data: TaskUpdateData
-): Promise<Task> {
-  return this.patchTask(id, data);
-}
+
+  async updateTask(
+    id: string,
+    data: TaskUpdateData
+  ): Promise<Task> {
+    return this.patchTask(id, data);
+  }
+
+  // ======================================================
+  // TAG APIs
+  // ======================================================
+
+  async addTagsToTask(taskId: string, tags: string[]): Promise<{ task_id: string; tags: string[] }> {
+    return this.request(`/api/tasks/${taskId}/tags`, {
+      method: "POST",
+      body: JSON.stringify({ tags }),
+    });
+  }
+
+  async removeTagFromTask(taskId: string, tagName: string): Promise<{ task_id: string; tags: string[] }> {
+    return this.request(`/api/tasks/${taskId}/tags/${tagName}`, {
+      method: "DELETE",
+    });
+  }
+
+  async getUserTags(): Promise<TagListResponse> {
+    return this.request<TagListResponse>("/api/tags", {
+      method: "GET",
+    });
+  }
+
+  // ======================================================
+  // REMINDER APIs
+  // ======================================================
+
+  async createReminder(taskId: string, offsetMinutes: number): Promise<Reminder> {
+    return this.request<Reminder>(`/api/tasks/${taskId}/reminders`, {
+      method: "POST",
+      body: JSON.stringify({ offset_minutes: offsetMinutes }),
+    });
+  }
+
+  async getReminders(taskId: string): Promise<ReminderListResponse> {
+    return this.request<ReminderListResponse>(`/api/tasks/${taskId}/reminders`, {
+      method: "GET",
+    });
+  }
+
+  async deleteReminder(taskId: string, reminderId: string): Promise<void> {
+    return this.request<void>(`/api/tasks/${taskId}/reminders/${reminderId}`, {
+      method: "DELETE",
+    });
+  }
+
   // ======================================================
   // CHAT API
   // ======================================================
@@ -177,11 +233,8 @@ async updateTask(
   }
 }
 
-
-  
 // ======================================================
 // EXPORT SINGLETON INSTANCE
 // ======================================================
 
 export const taskApiService = new TaskApiService();
-

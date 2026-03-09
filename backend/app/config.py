@@ -32,6 +32,20 @@ class Settings:
         self.environment: str = os.getenv("ENVIRONMENT", "development")
         self.log_level: str = os.getenv("LOG_LEVEL", "INFO").upper()
 
+        # Kafka configuration
+        self.kafka_bootstrap_servers: str = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
+        self.kafka_enabled: bool = os.getenv("KAFKA_ENABLED", "false").lower() == "true"
+
+        # Dapr configuration
+        self.dapr_http_port: int = int(os.getenv("DAPR_HTTP_PORT", "3500"))
+        self.dapr_enabled: bool = os.getenv("DAPR_ENABLED", "false").lower() == "true"
+        self.dapr_pubsub_name: str = os.getenv("DAPR_PUBSUB_NAME", "task-pubsub")
+        self.dapr_state_store_name: str = os.getenv("DAPR_STATE_STORE_NAME", "reminder-statestore")
+
+        # Reminder worker configuration
+        self.reminder_poll_interval_seconds: int = int(os.getenv("REMINDER_POLL_INTERVAL_SECONDS", "30"))
+        self.reminder_batch_size: int = int(os.getenv("REMINDER_BATCH_SIZE", "100"))
+
     @staticmethod
     def _require(key: str) -> str:
         value = os.getenv(key)

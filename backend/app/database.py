@@ -4,8 +4,9 @@ import os
 from dotenv import load_dotenv
 
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import NullPool
+from sqlmodel import SQLModel
 
 # Load environment variables
 load_dotenv()
@@ -20,6 +21,11 @@ engine = create_async_engine(
     DATABASE_URL,
     echo=True,
     poolclass=NullPool,
+    connect_args={
+        "timeout": 120,
+        "command_timeout": 60,
+        "server_settings": {"application_name": "fastapi-backend"},
+    },
 )
 
 # Create session factory
@@ -28,9 +34,6 @@ AsyncSessionLocal = sessionmaker(
     class_=AsyncSession,
     expire_on_commit=False,
 )
-
-# Base model
-Base = declarative_base()
 
 
 # Dependency for routes
@@ -41,5 +44,8 @@ async def get_async_session():
 
 # Initialize database (create tables)
 async def init_db():
+    # Import all models so they register with SQLModel.metadata
+    import app.models  # noqa: F401
+
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(SQLModel.metadata.create_all)

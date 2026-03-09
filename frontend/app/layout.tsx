@@ -9,36 +9,10 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Todo App - Task Management',
-    template: '%s | Todo App'
+    default: 'TaskFlow - Smart Task Management',
+    template: '%s | TaskFlow'
   },
-  description: 'A secure, responsive todo application with JWT authentication for effective task management.',
-  keywords: ['todo', 'task management', 'productivity', 'secure', 'JWT', 'authentication'],
-  authors: [{ name: 'Todo App Team' }],
-  creator: 'Todo App Team',
-  publisher: 'Todo App Team',
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: 'https://todo-app.example.com',
-    title: 'Todo App - Task Management',
-    description: 'A secure, responsive todo application with JWT authentication for effective task management.',
-    siteName: 'Todo App',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Todo App - Task Management',
-    description: 'A secure, responsive todo application with JWT authentication for effective task management.',
-  },
-  metadataBase: new URL('https://todo-app.example.com'),
-  alternates: {
-    canonical: '/',
-  },
+  description: 'A modern task management app with priorities, tags, reminders, and recurring tasks.',
 };
 
 export default function RootLayout({
@@ -48,23 +22,22 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="font-sans">
+      <body className="font-sans antialiased">
         <NotificationProvider>
           <AuthProvider>
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-screen flex flex-col">
               <Navbar />
 
-              <main className="py-6">
+              <main className="flex-1 py-6">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                   {children}
                 </div>
               </main>
 
-              {/* Footer */}
-              <footer className="bg-white border-t mt-auto">
-                <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
-                  <p className="text-center text-sm text-gray-500">
-                    © {new Date().getFullYear()} Todo App. All rights reserved.
+              <footer className="border-t border-zinc-200/50 dark:border-zinc-800/50 mt-auto">
+                <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+                  <p className="text-center text-xs text-zinc-400 dark:text-zinc-600">
+                    TaskFlow &copy; {new Date().getFullYear()}
                   </p>
                 </div>
               </footer>

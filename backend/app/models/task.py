@@ -2,13 +2,14 @@
 Task SQLModel definition.
 
 Represents a work item to be tracked by a user.
+Extended with priority, due_date, recurrence_rule, parent_task_id.
 """
 
 from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime
+from sqlalchemy import DateTime, JSON
 from sqlmodel import Field, SQLModel
 
 
@@ -27,10 +28,17 @@ class Task(SQLModel, table=True):
     title: str = Field(max_length=255, nullable=False)
     description: Optional[str] = Field(default=None, max_length=2000)
     completed: bool = Field(default=False)
+    priority: str = Field(default="medium", max_length=10, nullable=False)
+    due_date: Optional[datetime] = Field(
+        default=None,
+        sa_type=DateTime(timezone=True),
+    )
+    recurrence_rule: Optional[dict] = Field(default=None, sa_type=JSON)
+    parent_task_id: Optional[UUID] = Field(
+        default=None,
+        foreign_key="tasks.id",
+    )
 
-    # TIMESTAMP WITH TIME ZONE (TIMESTAMPTZ) — required for timezone-aware
-    # datetimes with asyncpg. Using TIMESTAMP WITHOUT TIME ZONE causes:
-    #   DataError: can't subtract offset-naive and offset-aware datetimes
     created_at: datetime = Field(
         default_factory=_utcnow,
         sa_type=DateTime(timezone=True),

@@ -11,7 +11,7 @@ import { Modal } from "@/components/ui/Modal";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { useAuth } from "@/hooks/useAuth";
-import type { Task, TaskFormData } from "@/types";
+import type { Task, TaskFormData, TaskCreateData } from "@/types";
 
 function DashboardContent() {
   const {
@@ -35,13 +35,32 @@ function DashboardContent() {
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const formDataToCreateData = (data: TaskFormData): TaskCreateData => {
+    const createData: TaskCreateData = {
+      title: data.title,
+      description: data.description || undefined,
+      priority: data.priority || "medium",
+    };
+    if (data.due_date) {
+      createData.due_date = new Date(data.due_date).toISOString();
+    }
+    if (data.tags) {
+      createData.tags = data.tags.split(",").map((t) => t.trim()).filter(Boolean);
+    }
+    if (data.recurrence_type) {
+      createData.recurrence_rule = {
+        type: data.recurrence_type as "daily" | "weekly" | "monthly" | "custom",
+        interval: data.recurrence_interval || 1,
+        active: true,
+      };
+    }
+    return createData;
+  };
+
   const handleCreate = useCallback(async (data: TaskFormData) => {
     setIsSubmitting(true);
     try {
-      await createTask({
-        title: data.title,
-        description: data.description || undefined,
-      });
+      await createTask(formDataToCreateData(data));
       setIsCreateModalOpen(false);
     } finally {
       setIsSubmitting(false);
@@ -52,10 +71,22 @@ function DashboardContent() {
     if (!editingTask) return;
     setIsSubmitting(true);
     try {
-      await updateTask(editingTask.id, {
+      const updateData: any = {
         title: data.title,
         description: data.description || undefined,
-      });
+        priority: data.priority || "medium",
+      };
+      if (data.due_date) {
+        updateData.due_date = new Date(data.due_date).toISOString();
+      }
+      if (data.recurrence_type) {
+        updateData.recurrence_rule = {
+          type: data.recurrence_type,
+          interval: data.recurrence_interval || 1,
+          active: true,
+        };
+      }
+      await updateTask(editingTask.id, updateData);
       setEditingTask(null);
     } finally {
       setIsSubmitting(false);
@@ -77,101 +108,108 @@ function DashboardContent() {
     await toggleComplete(id);
   }, [toggleComplete]);
 
+  const completedCount = tasks.filter((t) => t.completed).length;
+  const activeCount = tasks.filter((t) => !t.completed).length;
+
   return (
-    <main className="flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_400px] lg:gap-8 lg:items-start">
-      <div className="space-y-6">
-      {/* Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-            My Tasks
-          </h1>
-          <p className="text-zinc-600 dark:text-zinc-400 text-sm mt-1">
-            {total} {total === 1 ? "task" : "tasks"} total
-          </p>
-        </div>
+    <main className="flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_380px] lg:gap-8 lg:items-start">
+      <div className="space-y-5">
+        {/* Header */}
+        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+              My Tasks
+            </h1>
+            <div className="flex items-center gap-3 mt-1">
+              <span className="text-sm text-zinc-500">{total} total</span>
+              <span className="text-xs text-zinc-300 dark:text-zinc-600">|</span>
+              <span className="text-sm text-green-600">{completedCount} done</span>
+              <span className="text-xs text-zinc-300 dark:text-zinc-600">|</span>
+              <span className="text-sm text-blue-600">{activeCount} active</span>
+            </div>
+          </div>
 
-        <Button onClick={() => setIsCreateModalOpen(true)}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-4 w-4 mr-2"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
+          <Button
+            onClick={() => setIsCreateModalOpen(true)}
+            className="shadow-lg shadow-blue-500/20"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 4v16m8-8H4"
-            />
-          </svg>
-          Create Task
-        </Button>
-      </header>
+            <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            New Task
+          </Button>
+        </header>
 
-      {/* Filter */}
-      <TaskFilter
-        currentFilter={filter.isCompleted}
-        onFilterChange={setFilter}
-      />
-
-      {/* Task List */}
-      <TaskList
-        tasks={tasks}
-        isLoading={isLoading}
-        error={error}
-        onToggleComplete={handleToggleComplete}
-        onEdit={setEditingTask}
-        onDelete={setDeletingTask}
-        onRetry={fetchTasks}
-      />
-
-      {/* Create Modal */}
-      <Modal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        title="Create Task"
-      >
-        <TaskForm
-          onSubmit={handleCreate}
-          onCancel={() => setIsCreateModalOpen(false)}
-          isSubmitting={isSubmitting}
+        {/* Filter */}
+        <TaskFilter
+          currentFilter={filter.isCompleted}
+          onFilterChange={setFilter}
         />
-      </Modal>
 
-      {/* Edit Modal */}
-      <Modal
-        isOpen={!!editingTask}
-        onClose={() => setEditingTask(null)}
-        title="Edit Task"
-      >
-        {editingTask && (
+        {/* Task List */}
+        <TaskList
+          tasks={tasks}
+          isLoading={isLoading}
+          error={error}
+          onToggleComplete={handleToggleComplete}
+          onEdit={setEditingTask}
+          onDelete={setDeletingTask}
+          onRetry={fetchTasks}
+        />
+
+        {/* Create Modal */}
+        <Modal
+          isOpen={isCreateModalOpen}
+          onClose={() => setIsCreateModalOpen(false)}
+          title="Create Task"
+          size="lg"
+        >
           <TaskForm
-            initialData={{
-              title: editingTask.title,
-              description: editingTask.description || "",
-            }}
-            onSubmit={handleEdit}
-            onCancel={() => setEditingTask(null)}
+            onSubmit={handleCreate}
+            onCancel={() => setIsCreateModalOpen(false)}
             isSubmitting={isSubmitting}
-            submitLabel="Save Changes"
           />
-        )}
-      </Modal>
+        </Modal>
 
-      {/* Delete Confirmation */}
-      <DeleteConfirm
-        isOpen={!!deletingTask}
-        taskTitle={deletingTask?.title || ""}
-        onConfirm={handleDelete}
-        onCancel={() => setDeletingTask(null)}
-        isDeleting={isSubmitting}
-      />
+        {/* Edit Modal */}
+        <Modal
+          isOpen={!!editingTask}
+          onClose={() => setEditingTask(null)}
+          title="Edit Task"
+          size="lg"
+        >
+          {editingTask && (
+            <TaskForm
+              initialData={{
+                title: editingTask.title,
+                description: editingTask.description || "",
+                priority: editingTask.priority || "medium",
+                due_date: editingTask.due_date
+                  ? new Date(editingTask.due_date).toISOString().slice(0, 16)
+                  : "",
+                tags: editingTask.tags?.join(", ") || "",
+                recurrence_type: editingTask.recurrence_rule?.type || "",
+                recurrence_interval: editingTask.recurrence_rule?.interval || 1,
+              }}
+              onSubmit={handleEdit}
+              onCancel={() => setEditingTask(null)}
+              isSubmitting={isSubmitting}
+              submitLabel="Save Changes"
+            />
+          )}
+        </Modal>
+
+        {/* Delete Confirmation */}
+        <DeleteConfirm
+          isOpen={!!deletingTask}
+          taskTitle={deletingTask?.title || ""}
+          onConfirm={handleDelete}
+          onCancel={() => setDeletingTask(null)}
+          isDeleting={isSubmitting}
+        />
       </div>
       {user && (
-        <div className="lg:sticky lg:top-6">
+        <div className="lg:sticky lg:top-20">
           <ChatPanel userId={user.id} onTasksChanged={fetchTasks} />
         </div>
       )}

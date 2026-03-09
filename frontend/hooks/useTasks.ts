@@ -25,17 +25,18 @@ export function useTasks(): UseTasksReturn {
       isCompleted: null,
     },
     pagination: {
-      limit: 100,
-      offset: 0,
+      page: 1,
+      page_size: 20,
+      total_pages: 1,
     },
   });
 
   const fetchTasks = useCallback(async () => {
     setState((prev) => ({ ...prev, isLoading: true, error: null }));
     try {
-      const params: { completed?: boolean; limit: number; offset: number } = {
-        limit: state.pagination.limit,
-        offset: state.pagination.offset,
+      const params: { completed?: boolean; page: number; page_size: number } = {
+        page: state.pagination.page,
+        page_size: state.pagination.page_size,
       };
       if (state.filter.isCompleted !== null) {
         params.completed = state.filter.isCompleted;
@@ -44,7 +45,11 @@ export function useTasks(): UseTasksReturn {
       setState((prev) => ({
         ...prev,
         items: response.tasks,
-        total: response.count,
+        total: response.total,
+        pagination: {
+          ...prev.pagination,
+          total_pages: response.total_pages,
+        },
         isLoading: false,
       }));
     } catch (error) {
@@ -58,9 +63,8 @@ export function useTasks(): UseTasksReturn {
         error: message,
       }));
     }
-  }, [state.filter.isCompleted, state.pagination.limit, state.pagination.offset]);
+  }, [state.filter.isCompleted, state.pagination.page, state.pagination.page_size]);
 
-  // Fetch tasks on mount and when filter changes
   useEffect(() => {
     fetchTasks();
   }, [fetchTasks]);
@@ -166,7 +170,6 @@ export function useTasks(): UseTasksReturn {
       throw new Error("Task not found");
     }
 
-    // Optimistic update
     const optimisticState = !task.completed;
     setState((prev) => ({
       ...prev,
@@ -187,7 +190,6 @@ export function useTasks(): UseTasksReturn {
       }));
       return updatedTask;
     } catch (error) {
-      // Revert optimistic update
       setState((prev) => ({
         ...prev,
         items: prev.items.map((t) =>
@@ -206,7 +208,7 @@ export function useTasks(): UseTasksReturn {
     setState((prev) => ({
       ...prev,
       filter: { isCompleted },
-      pagination: { ...prev.pagination, offset: 0 },
+      pagination: { ...prev.pagination, page: 1 },
     }));
   }, []);
 

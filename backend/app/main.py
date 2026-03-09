@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import init_db
-from app.api.routes import auth, tasks, chat
+from app.api.routes import auth, tasks, chat, tags, reminders
 from app.config import get_settings
 from app.services.agent_service import (
     check_groq_health,
@@ -49,9 +49,20 @@ async def lifespan(app: FastAPI):
         settings.chat_history_depth,
     )
 
+    # Start background workers
+    import asyncio
+    from app.workers.reminder_worker import reminder_worker_loop
+    from app.workers.event_publisher import event_publisher_loop
+
+    reminder_task = asyncio.create_task(reminder_worker_loop())
+    publisher_task = asyncio.create_task(event_publisher_loop())
+    logger.info("Background workers started (reminder, event publisher)")
+
     yield
 
     # Shutdown
+    reminder_task.cancel()
+    publisher_task.cancel()
     await close_client()
     logger.info("Backend shutdown complete.")
 
@@ -73,6 +84,8 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(tasks.router)
 app.include_router(chat.router)
+app.include_router(tags.router)
+app.include_router(reminders.router)
 
 
 @app.get("/")

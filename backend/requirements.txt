@@ -21,3 +21,8 @@ httpx>=0.27.0
 # MCP tools
 openai-agents>=0.0.6
 mcp>=1.3.0
+
+# Event-driven / Distributed
+aiokafka>=0.10.0
+dapr>=1.13.0
+dapr-ext-fastapi>=1.13.0

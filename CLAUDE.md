@@ -434,6 +434,8 @@ Implement all 5 Basic Level features as a web application:
 - Neon Serverless PostgreSQL via SQLModel/SQLAlchemy async (002-jwt-auth)
 - TypeScript/JavaScript for frontend, Next.js 16+ with App Router + Next.js, React, Better Auth client, Tailwind CSS, axios/fetch for API calls (003-frontend-integration)
 - N/A (frontend only, backend storage handled by Neon PostgreSQL) (003-frontend-integration)
+- Python 3.12 + FastAPI, SQLModel, Pydantic, aiokafka, dapr, dapr-ext-fastapi (004-advanced-task-features)
+- Neon Serverless PostgreSQL (extended schema with 4 new tables, 3 new columns on tasks) (004-advanced-task-features)
 
 ## Recent Changes
 - 001-backend-crud-api: Added Python 3.12 + FastAPI, SQLModel, Pydantic, uvicorn, asyncpg, python-dotenv
